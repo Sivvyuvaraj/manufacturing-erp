@@ -1,4 +1,4 @@
-package com.erp.manufacturing.masterdata;
+package com.erp.manufacturing.exception;
 
 public class DuplicateResourceException extends RuntimeException{
 

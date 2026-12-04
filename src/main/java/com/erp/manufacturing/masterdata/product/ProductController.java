@@ -1,4 +1,4 @@
-package com.erp.manufacturing.masterdata;
+package com.erp.manufacturing.masterdata.product;
 
 import java.util.List;
 

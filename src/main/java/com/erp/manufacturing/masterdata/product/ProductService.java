@@ -1,8 +1,11 @@
-package com.erp.manufacturing.masterdata;
+package com.erp.manufacturing.masterdata.product;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+
+import com.erp.manufacturing.exception.DuplicateResourceException;
+import com.erp.manufacturing.exception.ResourceNotFoundException;
 
 @Service
 public class ProductService {
