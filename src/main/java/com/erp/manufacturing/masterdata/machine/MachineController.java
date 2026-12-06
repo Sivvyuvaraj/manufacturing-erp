@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
@@ -36,6 +37,14 @@ public class MachineController {
 	@GetMapping("/{id}")
 	public Machine getMachineById(@PathVariable Long id) {
 		return machineService.getMachineById(id);
+	}
+
+	@GetMapping(params = "status")
+	public List<Machine> getAllMachines(@RequestParam(required = false) MachineStatus status) {
+		if (status != null) {
+			return machineService.getMachinesByStatus(status);
+		}
+		return machineService.getAllMachines();
 	}
 
 	@PutMapping("/{id}")

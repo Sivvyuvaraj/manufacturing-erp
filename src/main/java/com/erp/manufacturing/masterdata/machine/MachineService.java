@@ -25,6 +25,9 @@ public Machine createMachine(Machine machine) {
 public List<Machine> getAllMachines(){
 	return machineRepository.findAll();
 }
+public List<Machine> getMachinesByStatus(MachineStatus status) {
+	return machineRepository.findByStatus(status);
+}
 public Machine getMachineById(Long id) {
 	return machineRepository.findById(id)
 			.orElseThrow(() -> new ResourceNotFoundException("Machine not found with this ID : " + id));
