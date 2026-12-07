@@ -1,58 +1,90 @@
 # Manufacturing ERP - Production & Inventory Management System
 
-> 🚧 **Status:** Work in Progress — Actively under development.
+> 🚧 **Status:** Work in Progress. Actively under development.
 
-A full-stack Enterprise Resource Planning (ERP) web application designed to streamline manufacturing floor operations, track raw materials, monitor machine status, and manage production orders in real time. Built by applying real-world production line optimization experience to modern full-stack software engineering.
+A backend ERP application for manufacturing floor operations: managing products, raw material stock, and machines. Built by applying ~5 years of real production-line experience to Java full-stack development.
 
 ---
 
 ## 🛠 Tech Stack
 
-* **Backend:** Java, Spring Boot, Spring Data JPA (Hibernate), Spring Security (JWT)
-* **Frontend:** Angular, HTML5, CSS3, JavaScript
-* **Database:** MySQL
-* **Tools:** Maven, Git, GitHub, Postman
+**Currently used**
+* Java, Spring Boot 4, Spring Data JPA (Hibernate)
+* MySQL
+* Lombok, Bean Validation
+* Maven, Git, GitHub, Postman
+
+**Planned**
+* Spring Security (JWT)
+* Angular
 
 ---
 
-## ✨ Key Features
+## ✨ Features
 
-* **Inventory & Raw Material Tracking:** Monitor stock levels, reorder thresholds, and material consumption.
-* **Production Order Management:** Create, schedule, and track production batches across the shop floor.
-* **Machine & Line Monitoring:** Log machine availability, downtime, and production output metrics.
-* **Role-Based Access Control:** Secure endpoints using Spring Security and JWT authentication for operators, supervisors, and admins.
+**Done**
+* Product master data (CRUD)
+* Machine master data (CRUD, filter by status: ACTIVE / IDLE / MAINTENANCE / BREAKDOWN)
+* Raw material master data (CRUD)
+* Low-stock alert endpoint (stock below reorder level)
+* Input validation and global exception handling (400 / 404 / 409)
 
----
-
-## 📈 Development Progress (Daily Tracker)
-
-- [x] Repository & Spring Boot project initialization
-- [ ] MySQL database schema & profile-based configuration (`dev` / `prod`)
-- [ ] Core Entity models & JPA Repositories (Products, Raw Materials, Machines, Orders)
-- [ ] Service layer business logic & RESTful API controllers
-- [ ] Spring Security & JWT Authentication setup
-- [ ] Angular frontend integration
-- [ ] API documentation & final testing
+**Planned**
+* Production order management
+* Role-based access control with JWT
+* Angular frontend
 
 ---
 
-## ⚙️ Local Setup & Installation
+## 🔌 API Endpoints
+
+| Resource | Endpoint |
+|---|---|
+| Products | `/api/products` |
+| Machines | `/api/machines`, `/api/machines?status=ACTIVE` |
+| Raw Materials | `/api/raw-materials` |
+| Low stock | `/api/raw-materials/low-stock` |
+
+Each resource supports `POST`, `GET`, `GET /{id}`, `PUT /{id}` and `DELETE /{id}`.
+
+---
+
+## 📈 Development Progress
+
+- [x] Project setup with MySQL and profile-based configuration (`local`)
+- [x] Entities, repositories, services and controllers: Products, Machines, Raw Materials
+- [x] Validation and global exception handling
+- [ ] Production orders
+- [ ] Spring Security and JWT
+- [ ] Angular frontend
+- [ ] API documentation and tests
+
+---
+
+## ⚙️ Local Setup
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/Sivvyuvaraj/manufacturing-erp.git
    ```
-2. **Configure MySQL Database:**
-   * Create a database named `manufacturing_erp` in MySQL.
-   * Update your database credentials in `src/main/resources/application.properties`.
-3. **Run the Application:**
+2. **Create the database** in MySQL:
+   ```sql
+   CREATE DATABASE manufacturing_erp;
+   ```
+3. **Add your DB password:** create `src/main/resources/application-local.properties` (this file is git-ignored):
+   ```properties
+   spring.datasource.password=your_password
+   ```
+4. **Run the application:**
    ```bash
    mvn spring-boot:run
    ```
+   Tables are created automatically on first run. The API runs on `http://localhost:8080`.
 
 ---
 
 ## 👨‍💻 Author
 
-**Sambasivam Yuvaraj**  
-Java Full-Stack Developer | [GitHub Profile](https://github.com)
+**Sambasivam Yuvaraj**
+Aspiring Java Full-Stack Developer, Coimbatore
+[GitHub](https://github.com/Sivvyuvaraj) | [LinkedIn](https://www.linkedin.com/in/sambasivam-springboot)
