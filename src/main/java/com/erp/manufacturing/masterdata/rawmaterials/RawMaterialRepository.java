@@ -4,6 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface RawMaterialRepository extends JpaRepository<RawMaterial, Long> {
 	
-	boolean existsByMaterialcode(String materialCode);
+	boolean existsBymaterialCode(String materialCode);
 
 }

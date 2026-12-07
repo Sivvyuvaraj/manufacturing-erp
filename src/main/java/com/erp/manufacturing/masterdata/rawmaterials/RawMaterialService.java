@@ -17,7 +17,7 @@ public class RawMaterialService {
 	}
 
 	public RawMaterial createRawMaterial(RawMaterial rawMaterial) {
-		if (rawMaterialRepository.existsByMaterialcode(rawMaterial.getMaterialCode())) {
+		if (rawMaterialRepository.existsBymaterialCode(rawMaterial.getMaterialCode())) {
 			throw new DuplicateResourceException("this material code already exists :" + rawMaterial.getMaterialCode());
 		}
 		return rawMaterialRepository.save(rawMaterial);
