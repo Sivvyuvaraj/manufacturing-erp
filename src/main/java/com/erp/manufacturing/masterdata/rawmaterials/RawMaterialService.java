@@ -23,6 +23,9 @@ public class RawMaterialService {
 		return rawMaterialRepository.save(rawMaterial);
 	}
 
+	public List<RawMaterial> getLowStockMaterials() {
+		return rawMaterialRepository.findLowStockMaterials();
+	}
 
 	public List<RawMaterial> getAllRawMaterials() {
 		return rawMaterialRepository.findAll();

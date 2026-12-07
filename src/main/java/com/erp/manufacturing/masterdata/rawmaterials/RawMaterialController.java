@@ -40,6 +40,11 @@ public class RawMaterialController {
 		return rawMaterialService.getRawMaterialById(id);
 	}
 
+	@GetMapping("/low-stock")
+	public List<RawMaterial> getLowStock() {
+		return rawMaterialService.getLowStockMaterials();
+	}
+
 	@PutMapping("/{id}")
 	public RawMaterial update(@PathVariable Long id, @Valid @RequestBody RawMaterial rawMaterial) {
 		return rawMaterialService.updateRawMaterial(id, rawMaterial);
