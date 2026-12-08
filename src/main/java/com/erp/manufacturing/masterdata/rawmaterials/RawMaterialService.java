@@ -9,7 +9,7 @@ import com.erp.manufacturing.exception.ResourceNotFoundException;
 
 @Service
 public class RawMaterialService {
-	private RawMaterialRepository rawMaterialRepository;
+	private final RawMaterialRepository rawMaterialRepository;
 
 	public RawMaterialService(RawMaterialRepository rawMaterialRepository) {
 
@@ -17,7 +17,7 @@ public class RawMaterialService {
 	}
 
 	public RawMaterial createRawMaterial(RawMaterial rawMaterial) {
-		if (rawMaterialRepository.existsBymaterialCode(rawMaterial.getMaterialCode())) {
+		if (rawMaterialRepository.existsByMaterialCode(rawMaterial.getMaterialCode())) {
 			throw new DuplicateResourceException("this material code already exists :" + rawMaterial.getMaterialCode());
 		}
 		return rawMaterialRepository.save(rawMaterial);

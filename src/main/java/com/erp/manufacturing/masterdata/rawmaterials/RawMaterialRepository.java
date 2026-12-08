@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface RawMaterialRepository extends JpaRepository<RawMaterial, Long> {
 
-	boolean existsBymaterialCode(String materialCode);
+	boolean existsByMaterialCode(String materialCode);
 
 	@Query("SELECT r FROM RawMaterial r WHERE r.stockQuantity < r.reorderLevel")
 	List<RawMaterial> findLowStockMaterials();
