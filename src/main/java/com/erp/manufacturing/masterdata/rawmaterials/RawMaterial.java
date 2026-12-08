@@ -1,7 +1,11 @@
 package com.erp.manufacturing.masterdata.rawmaterials;
 
+import com.erp.manufacturing.common.UnitofMeasure;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,9 +38,10 @@ public class RawMaterial{
 	@Column(nullable = false)
 	private String name;
 
+	@Enumerated(EnumType.STRING)
 	@NotBlank
 	@Column(nullable = false)
-	private String unit;
+	private UnitofMeasure unit;
 
 	@NotNull
 	@PositiveOrZero
@@ -47,4 +52,5 @@ public class RawMaterial{
 	@PositiveOrZero
 	@Column(nullable = false)
 	private Double reorderLevel;
+
 }
