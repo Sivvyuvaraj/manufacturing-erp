@@ -1,0 +1,43 @@
+package com.erp.manufacturing.production.Order;
+
+import java.time.LocalDate;
+
+import org.springframework.stereotype.Service;
+
+import com.erp.manufacturing.exception.BadRequestException;
+import com.erp.manufacturing.exception.DuplicateResourceException;
+import com.erp.manufacturing.exception.ResourceNotFoundException;
+import com.erp.manufacturing.masterdata.product.Product;
+import com.erp.manufacturing.masterdata.product.ProductRepository;
+
+import lombok.RequiredArgsConstructor;
+@Service
+@RequiredArgsConstructor
+public class ProductionOrderService {
+
+    private final ProductionOrderRepository orderRepo;
+    private final ProductRepository productRepo;
+
+    public ProductionOrder create(ProductionOrderRequest req) {
+        Product product = productRepo.findById(req.productId())
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + req.productId()));
+
+        if (orderRepo.existsByOrderNumber(req.orderNumber())) {
+            throw new DuplicateResourceException("Order number already exists: " + req.orderNumber());
+        }
+
+        LocalDate target = req.deliveryDate().minusDays(2);
+        if (target.isBefore(LocalDate.now())) {
+            throw new BadRequestException(
+                "Delivery date too early. Production must finish 2 days before delivery.");
+        }
+
+        ProductionOrder order = new ProductionOrder();
+        order.setOrderNumber(req.orderNumber());
+        order.setProduct(product);
+        order.setQuantity(req.quantity());
+        order.setDeliveryDate(req.deliveryDate());
+        order.setTargetCompletionDate(target);
+        return orderRepo.save(order);
+    }
+}
