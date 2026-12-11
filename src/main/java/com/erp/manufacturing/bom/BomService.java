@@ -61,7 +61,7 @@ public class BomService {
         bomRepo.deleteById(id);
     }
 
-    // Order qty x BOM qty per tyre -> required vs available stock
+    
     public List<MaterialRequirement> calculateRequirement(Long productId, int quantity) {
         List<BomItem> items = getByProduct(productId);
         if (items.isEmpty()) {
