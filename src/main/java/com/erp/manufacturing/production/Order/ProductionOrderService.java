@@ -1,6 +1,7 @@
 package com.erp.manufacturing.production.Order;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -39,5 +40,17 @@ public class ProductionOrderService {
         order.setDeliveryDate(req.deliveryDate());
         order.setTargetCompletionDate(target);
         return orderRepo.save(order);
+    }
+    public List<ProductionOrder> getAll() {
+        return orderRepo.findAll();
+    }
+
+    public ProductionOrder getById(Long id) {
+        return orderRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Production order not found: " + id));
+    }
+
+    public void delete(Long id) {
+        orderRepo.delete(getById(id));
     }
 }
