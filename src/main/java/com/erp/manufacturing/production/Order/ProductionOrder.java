@@ -72,6 +72,6 @@ public class ProductionOrder {
 			return "1-10";
 		if (day <= 20)
 			return "11-20";
-		return "21-30";
+		return "21-31";
 	}
 }
