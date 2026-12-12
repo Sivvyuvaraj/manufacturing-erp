@@ -63,6 +63,11 @@ public class BomService {
 
     
     public List<MaterialRequirement> calculateRequirement(Long productId, int quantity) {
+    	
+    	if (quantity <= 0) {
+    	    throw new BadRequestException("quantity must be greater than 0");
+    	}
+    	
         List<BomItem> items = getByProduct(productId);
         if (items.isEmpty()) {
             throw new BadRequestException("No BOM defined for this product");
