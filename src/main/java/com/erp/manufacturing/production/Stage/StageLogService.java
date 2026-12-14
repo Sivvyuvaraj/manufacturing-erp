@@ -11,6 +11,7 @@ import com.erp.manufacturing.masterdata.machine.MachineRepository;
 import com.erp.manufacturing.production.Order.ProductionOrder;
 import com.erp.manufacturing.production.Order.ProductionOrderRepository;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -60,20 +61,45 @@ public class StageLogService {
         return logRepo.findByOrderId(orderId);
     }
 
-    private int availableQuantity(ProductionOrder order, StageName stage) {
-        int incoming = order.getQuantity();
+    @Transactional
+    public StageLog addRepairResult(Long id, RepairResultRequest request) {
+        StageLog log = logRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Stage log not found: " + id));
 
+        if (log.getRepairQuantity() == 0) {
+            throw new BadRequestException("No pieces were sent for repair");
+        }
+
+        if (log.getRepairedGoodQuantity() + log.getRepairedScrapQuantity() > 0) {
+            throw new BadRequestException("Repair result already added");
+        }
+
+        if (request.repairedGood() + request.repairedScrap() != log.getRepairQuantity()) {
+            throw new BadRequestException("Good + scrap must equal " + log.getRepairQuantity());
+        }
+
+        log.setRepairedGoodQuantity(request.repairedGood());
+        log.setRepairedScrapQuantity(request.repairedScrap());
+
+        return logRepo.save(log);
+    }
+
+    private int availableQuantity(ProductionOrder order, StageName stage) {
+        int available = order.getQuantity();
+
+       
         if (stage.ordinal() > 0) {
             StageName previous = StageName.values()[stage.ordinal() - 1];
-            incoming = 0;
+            available = 0;
             for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), previous)) {
-                incoming += log.getGoodQuantity();
+                available += log.getTotalGoodQuantity();
             }
         }
 
+    
         for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), stage)) {
-            incoming += log.getRepairQuantity() - log.getInputQuantity();
+            available -= log.getInputQuantity();
         }
-        return incoming;
+        return available;
     }
 }
