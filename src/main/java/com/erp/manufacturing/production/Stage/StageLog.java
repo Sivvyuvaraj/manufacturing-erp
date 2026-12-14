@@ -52,6 +52,24 @@ public class StageLog {
     @Column(nullable = false)
     private int scrapQuantity;
 
+    @Column(nullable = false)
+    private int repairedGoodQuantity;
+
+    @Column(nullable = false)
+    private int repairedScrapQuantity;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime loggedAt = LocalDateTime.now();
+
+    public int getTotalGoodQuantity() {
+        return goodQuantity + repairedGoodQuantity;
+    }
+
+    public int getTotalScrapQuantity() {
+        return scrapQuantity + repairedScrapQuantity;
+    }
+
+    public int getPendingQuantity() {
+        return order.getQuantity() - getTotalGoodQuantity();
+    }
 }
