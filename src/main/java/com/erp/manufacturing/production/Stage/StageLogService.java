@@ -18,88 +18,91 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class StageLogService {
 
-    private final StageLogRepository logRepo;
-    private final ProductionOrderRepository orderRepo;
-    private final MachineRepository machineRepo;
+	private final StageLogRepository logRepo;
+	private final ProductionOrderRepository orderRepo;
+	private final MachineRepository machineRepo;
 
-    public StageLog create(StageLogRequest req) {
-        ProductionOrder order = orderRepo.findById(req.orderId())
-                .orElseThrow(() -> new ResourceNotFoundException("Production order not found: " + req.orderId()));
+	public StageLog create(StageLogRequest req) {
+		ProductionOrder order = orderRepo.findById(req.orderId())
+				.orElseThrow(() -> new ResourceNotFoundException("Production order not found: " + req.orderId()));
 
-        int total = req.goodQuantity() + req.repairQuantity() + req.scrapQuantity();
-        if (total != req.inputQuantity()) {
-            throw new BadRequestException("good + repair + scrap must equal input quantity");
-        }
+		int total = req.goodQuantity() + req.repairQuantity() + req.scrapQuantity();
+		if (total != req.inputQuantity()) {
+			throw new BadRequestException("good + repair + scrap must equal input quantity");
+		}
 
-        Machine machine = null;
-        if (req.machineId() != null) {
-            machine = machineRepo.findById(req.machineId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Machine not found: " + req.machineId()));
-        }
-        if (req.stage() == StageName.CURING_PRESS
-                && (machine == null || !"CURING_PRESS".equals(machine.getType()))) {
-            throw new BadRequestException("A curing press machineId is required for CURING_PRESS stage");
-        }
+		Machine machine = null;
+		if (req.machineId() != null) {
+			machine = machineRepo.findById(req.machineId())
+					.orElseThrow(() -> new ResourceNotFoundException("Machine not found: " + req.machineId()));
+		}
+		if (req.stage() == StageName.CURING_PRESS && (machine == null || !"CURING_PRESS".equals(machine.getType()))) {
+			throw new BadRequestException("A curing press machineId is required for CURING_PRESS stage");
+		}
 
-        int available = availableQuantity(order, req.stage());
-        if (req.inputQuantity() > available) {
-            throw new BadRequestException("Only " + available + " available for " + req.stage());
-        }
+		int available = availableQuantity(order, req.stage());
+		if (req.inputQuantity() > available) {
+			throw new BadRequestException("Only " + available + " available for " + req.stage());
+		}
 
-        StageLog log = new StageLog();
-        log.setOrder(order);
-        log.setStage(req.stage());
-        log.setMachine(machine);
-        log.setInputQuantity(req.inputQuantity());
-        log.setGoodQuantity(req.goodQuantity());
-        log.setRepairQuantity(req.repairQuantity());
-        log.setScrapQuantity(req.scrapQuantity());
-        return logRepo.save(log);
-    }
+		StageLog log = new StageLog();
+		log.setOrder(order);
+		log.setStage(req.stage());
+		log.setMachine(machine);
+		log.setInputQuantity(req.inputQuantity());
+		log.setGoodQuantity(req.goodQuantity());
+		log.setRepairQuantity(req.repairQuantity());
+		log.setScrapQuantity(req.scrapQuantity());
+		return logRepo.save(log);
+	}
 
-    public List<StageLog> getByOrder(Long orderId) {
-        return logRepo.findByOrderId(orderId);
-    }
+	public List<StageLog> getByOrder(Long orderId) {
+		return logRepo.findByOrderId(orderId);
+	}
 
-    @Transactional
-    public StageLog addRepairResult(Long id, RepairResultRequest request) {
-        StageLog log = logRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Stage log not found: " + id));
+	@Transactional
+	public StageLog addRepairResult(Long id, RepairResultRequest request) {
+		StageLog log = logRepo.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Stage log not found: " + id));
 
-        if (log.getRepairQuantity() == 0) {
-            throw new BadRequestException("No pieces were sent for repair");
-        }
+		if (log.getRepairQuantity() == 0) {
+			throw new BadRequestException("No pieces were sent for repair");
+		}
 
-        if (log.getRepairedGoodQuantity() + log.getRepairedScrapQuantity() > 0) {
-            throw new BadRequestException("Repair result already added");
-        }
+		if (log.getRepairedGoodQuantity() + log.getRepairedScrapQuantity() > 0) {
+			throw new BadRequestException("Repair result already added");
+		}
 
-        if (request.repairedGood() + request.repairedScrap() != log.getRepairQuantity()) {
-            throw new BadRequestException("Good + scrap must equal " + log.getRepairQuantity());
-        }
+		if (request.repairedGood() + request.repairedScrap() != log.getRepairQuantity()) {
+			throw new BadRequestException("Good + scrap must equal " + log.getRepairQuantity());
+		}
 
-        log.setRepairedGoodQuantity(request.repairedGood());
-        log.setRepairedScrapQuantity(request.repairedScrap());
+		log.setRepairedGoodQuantity(request.repairedGood());
+		log.setRepairedScrapQuantity(request.repairedScrap());
 
-        return logRepo.save(log);
-    }
+		return logRepo.save(log);
+	}
 
-    private int availableQuantity(ProductionOrder order, StageName stage) {
-        int available = order.getQuantity();
+	private int availableQuantity(ProductionOrder order, StageName stage) {
+		int available = order.getQuantity();
 
-       
-        if (stage.ordinal() > 0) {
-            StageName previous = StageName.values()[stage.ordinal() - 1];
-            available = 0;
-            for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), previous)) {
-                available += log.getTotalGoodQuantity();
-            }
-        }
+		if (stage.ordinal() == 0) {
 
-    
-        for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), stage)) {
-            available -= log.getInputQuantity();
-        }
-        return available;
-    }
+			for (StageLog log : logRepo.findByOrderId(order.getId())) {
+				available += log.getTotalScrapQuantity();
+			}
+		} else {
+
+			StageName previous = StageName.values()[stage.ordinal() - 1];
+			available = 0;
+			for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), previous)) {
+				available += log.getTotalGoodQuantity();
+			}
+		}
+
+		for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), stage)) {
+			available -= log.getInputQuantity();
+		}
+		return available;
+	}
 }
