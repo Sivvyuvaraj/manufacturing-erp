@@ -8,6 +8,7 @@ import com.erp.manufacturing.exception.BadRequestException;
 import com.erp.manufacturing.exception.ResourceNotFoundException;
 import com.erp.manufacturing.masterdata.machine.Machine;
 import com.erp.manufacturing.masterdata.machine.MachineRepository;
+import com.erp.manufacturing.production.Order.OrderStatus; 
 import com.erp.manufacturing.production.Order.ProductionOrder;
 import com.erp.manufacturing.production.Order.ProductionOrderRepository;
 
@@ -53,7 +54,10 @@ public class StageLogService {
 		log.setGoodQuantity(req.goodQuantity());
 		log.setRepairQuantity(req.repairQuantity());
 		log.setScrapQuantity(req.scrapQuantity());
-		return logRepo.save(log);
+
+		StageLog saved = logRepo.save(log);
+		updateOrderStatus(order); 
+		return saved; 
 	}
 
 	public List<StageLog> getByOrder(Long orderId) {
@@ -80,7 +84,24 @@ public class StageLogService {
 		log.setRepairedGoodQuantity(request.repairedGood());
 		log.setRepairedScrapQuantity(request.repairedScrap());
 
-		return logRepo.save(log);
+		StageLog saved = logRepo.save(log); 
+		updateOrderStatus(log.getOrder()); 
+		return saved; 
+	}
+
+
+	private void updateOrderStatus(ProductionOrder order) {
+		int packedGood = 0;
+		for (StageLog l : logRepo.findByOrderIdAndStage(order.getId(), StageName.PACKING)) {
+			packedGood += l.getTotalGoodQuantity();
+		}
+
+		if (packedGood >= order.getQuantity()) {
+			order.setStatus(OrderStatus.COMPLETED);
+		} else if (order.getStatus() == OrderStatus.CREATED) {
+			order.setStatus(OrderStatus.IN_PRODUCTION);
+		}
+		orderRepo.save(order);
 	}
 
 	private int availableQuantity(ProductionOrder order, StageName stage) {
