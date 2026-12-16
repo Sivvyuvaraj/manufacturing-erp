@@ -37,6 +37,10 @@ public class Machine {
     @Column(nullable = false)
     private String name;
 
+    
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private String type;
 
     private String location;
