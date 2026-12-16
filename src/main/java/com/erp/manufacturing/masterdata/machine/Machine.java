@@ -41,7 +41,7 @@ public class Machine {
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String type;
+    private MachineType type;
 
     private String location;
 

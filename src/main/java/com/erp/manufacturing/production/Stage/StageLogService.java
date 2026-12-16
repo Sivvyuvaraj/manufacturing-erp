@@ -35,7 +35,7 @@ public class StageLogService {
 		Machine machine = machineRepo.findById(req.machineId())
 				.orElseThrow(() -> new ResourceNotFoundException("Machine not found: " + req.machineId()));
 
-		if (!req.stage().name().equals(machine.getType())) {
+		if (!req.stage().name().equals(machine.getType().name())) {
 			throw new BadRequestException(
 					"Machine " + machine.getMachineCode() + " is not a " + req.stage() + " machine");
 		}
