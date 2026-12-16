@@ -11,7 +11,7 @@ import com.erp.manufacturing.masterdata.machine.MachineRepository;
 import com.erp.manufacturing.production.Order.OrderStatus; 
 import com.erp.manufacturing.production.Order.ProductionOrder;
 import com.erp.manufacturing.production.Order.ProductionOrderRepository;
-
+import com.erp.manufacturing.masterdata.machine.MachineStatus;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -32,13 +32,16 @@ public class StageLogService {
 			throw new BadRequestException("good + repair + scrap must equal input quantity");
 		}
 
-		Machine machine = null;
-		if (req.machineId() != null) {
-			machine = machineRepo.findById(req.machineId())
-					.orElseThrow(() -> new ResourceNotFoundException("Machine not found: " + req.machineId()));
+		Machine machine = machineRepo.findById(req.machineId())
+				.orElseThrow(() -> new ResourceNotFoundException("Machine not found: " + req.machineId()));
+
+		if (!req.stage().name().equals(machine.getType())) {
+			throw new BadRequestException(
+					"Machine " + machine.getMachineCode() + " is not a " + req.stage() + " machine");
 		}
-		if (req.stage() == StageName.CURING_PRESS && (machine == null || !"CURING_PRESS".equals(machine.getType()))) {
-			throw new BadRequestException("A curing press machineId is required for CURING_PRESS stage");
+
+		if (machine.getStatus() == MachineStatus.BREAKDOWN || machine.getStatus() == MachineStatus.MAINTENANCE) {
+			throw new BadRequestException("Machine " + machine.getMachineCode() + " is " + machine.getStatus());
 		}
 
 		int available = availableQuantity(order, req.stage());
@@ -56,8 +59,8 @@ public class StageLogService {
 		log.setScrapQuantity(req.scrapQuantity());
 
 		StageLog saved = logRepo.save(log);
-		updateOrderStatus(order); 
-		return saved; 
+		updateOrderStatus(order);
+		return saved;
 	}
 
 	public List<StageLog> getByOrder(Long orderId) {

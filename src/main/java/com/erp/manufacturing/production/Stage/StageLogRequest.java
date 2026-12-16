@@ -6,10 +6,11 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 public record StageLogRequest( @NotNull Long orderId,
         @NotNull StageName stage,
-        Long machineId,
+        @NotNull Long machineId,
         @Positive int inputQuantity,
         @PositiveOrZero int goodQuantity,
         @PositiveOrZero int repairQuantity,
         @PositiveOrZero int scrapQuantity) {
 
 }
+ 
