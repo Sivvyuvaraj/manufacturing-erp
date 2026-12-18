@@ -39,7 +39,7 @@ public class RawMaterial{
 	private String name;
 
 	@Enumerated(EnumType.STRING)
-	@NotBlank
+	@NotNull
 	@Column(nullable = false)
 	private UnitofMeasure unit;
 
