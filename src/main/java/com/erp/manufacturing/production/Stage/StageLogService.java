@@ -9,7 +9,7 @@ import com.erp.manufacturing.exception.BadRequestException;
 import com.erp.manufacturing.exception.ResourceNotFoundException;
 import com.erp.manufacturing.masterdata.machine.Machine;
 import com.erp.manufacturing.masterdata.machine.MachineRepository;
-import com.erp.manufacturing.production.Order.OrderStatus; 
+import com.erp.manufacturing.production.Order.OrderStatus;
 import com.erp.manufacturing.production.Order.ProductionOrder;
 import com.erp.manufacturing.production.Order.ProductionOrderRepository;
 import com.erp.manufacturing.masterdata.machine.MachineStatus;
@@ -24,9 +24,14 @@ public class StageLogService {
 	private final ProductionOrderRepository orderRepo;
 	private final MachineRepository machineRepo;
 
+	@Transactional
 	public StageLog create(StageLogRequest req) {
 		ProductionOrder order = orderRepo.findById(req.orderId())
 				.orElseThrow(() -> new ResourceNotFoundException("Production order not found: " + req.orderId()));
+		
+		if (order.getStatus() == OrderStatus.CANCELLED) {
+			throw new BadRequestException("Order is cancelled");
+		}
 
 		int total = req.goodQuantity() + req.repairQuantity() + req.scrapQuantity();
 		if (total != req.inputQuantity()) {
@@ -72,6 +77,10 @@ public class StageLogService {
 	public StageLog addRepairResult(Long id, RepairResultRequest request) {
 		StageLog log = logRepo.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Stage log not found: " + id));
+		
+		if (log.getOrder().getStatus() == OrderStatus.CANCELLED) {
+			throw new BadRequestException("Order is cancelled");
+		}
 
 		if (log.getRepairQuantity() == 0) {
 			throw new BadRequestException("No pieces were sent for repair");
@@ -88,11 +97,10 @@ public class StageLogService {
 		log.setRepairedGoodQuantity(request.repairedGood());
 		log.setRepairedScrapQuantity(request.repairedScrap());
 
-		StageLog saved = logRepo.save(log); 
-		updateOrderStatus(log.getOrder()); 
-		return saved; 
+		StageLog saved = logRepo.save(log);
+		updateOrderStatus(log.getOrder());
+		return saved;
 	}
-
 
 	private void updateOrderStatus(ProductionOrder order) {
 		int packedGood = 0;

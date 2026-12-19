@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.erp.manufacturing.exception.BadRequestException;
 import com.erp.manufacturing.exception.DuplicateResourceException;
@@ -52,5 +53,19 @@ public class ProductionOrderService {
 
     public void delete(Long id) {
         orderRepo.delete(getById(id));
+    }
+    @Transactional
+    public ProductionOrder cancel(Long id) {
+        ProductionOrder order = getById(id);
+
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            throw new BadRequestException("Completed order cannot be cancelled");
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BadRequestException("Order is already cancelled");
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        return orderRepo.save(order);
     }
 }
