@@ -9,10 +9,10 @@ import com.erp.manufacturing.exception.BadRequestException;
 import com.erp.manufacturing.exception.ResourceNotFoundException;
 import com.erp.manufacturing.masterdata.machine.Machine;
 import com.erp.manufacturing.masterdata.machine.MachineRepository;
+import com.erp.manufacturing.masterdata.machine.MachineStatus;
 import com.erp.manufacturing.production.Order.OrderStatus;
 import com.erp.manufacturing.production.Order.ProductionOrder;
 import com.erp.manufacturing.production.Order.ProductionOrderRepository;
-import com.erp.manufacturing.masterdata.machine.MachineStatus;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +28,7 @@ public class StageLogService {
 	public StageLog create(StageLogRequest req) {
 		ProductionOrder order = orderRepo.findById(req.orderId())
 				.orElseThrow(() -> new ResourceNotFoundException("Production order not found: " + req.orderId()));
-		
+
 		if (order.getStatus() == OrderStatus.CANCELLED) {
 			throw new BadRequestException("Order is cancelled");
 		}
@@ -59,6 +59,8 @@ public class StageLogService {
 		log.setOrder(order);
 		log.setStage(req.stage());
 		log.setMachine(machine);
+		log.setShift(req.shift());
+		log.setOperatorName(req.operatorName().trim()); 
 		log.setInputQuantity(req.inputQuantity());
 		log.setGoodQuantity(req.goodQuantity());
 		log.setRepairQuantity(req.repairQuantity());
@@ -77,7 +79,7 @@ public class StageLogService {
 	public StageLog addRepairResult(Long id, RepairResultRequest request) {
 		StageLog log = logRepo.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Stage log not found: " + id));
-		
+
 		if (log.getOrder().getStatus() == OrderStatus.CANCELLED) {
 			throw new BadRequestException("Order is cancelled");
 		}

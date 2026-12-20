@@ -15,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -39,6 +40,13 @@ public class StageLog {
     @ManyToOne
     @JoinColumn(name = "machine_id")
     private Machine machine;
+    
+
+    @Enumerated(EnumType.STRING)
+    private Shift shift;
+
+    @NotBlank
+    private String operatorName;
 
     @Column(nullable = false)
     private int inputQuantity;
