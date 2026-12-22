@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.erp.manufacturing.exception.BadRequestException;
 import com.erp.manufacturing.exception.ResourceNotFoundException;
+import com.erp.manufacturing.inventory.InventoryService; // NEW
 import com.erp.manufacturing.masterdata.machine.Machine;
 import com.erp.manufacturing.masterdata.machine.MachineRepository;
 import com.erp.manufacturing.masterdata.machine.MachineStatus;
@@ -23,6 +24,7 @@ public class StageLogService {
 	private final StageLogRepository logRepo;
 	private final ProductionOrderRepository orderRepo;
 	private final MachineRepository machineRepo;
+	private final InventoryService inventoryService; // NEW
 
 	@Transactional
 	public StageLog create(StageLogRequest req) {
@@ -60,13 +62,19 @@ public class StageLogService {
 		log.setStage(req.stage());
 		log.setMachine(machine);
 		log.setShift(req.shift());
-		log.setOperatorName(req.operatorName().trim()); 
+		log.setOperatorName(req.operatorName().trim());
 		log.setInputQuantity(req.inputQuantity());
 		log.setGoodQuantity(req.goodQuantity());
 		log.setRepairQuantity(req.repairQuantity());
 		log.setScrapQuantity(req.scrapQuantity());
 
 		StageLog saved = logRepo.save(log);
+
+		// NEW: Mixing-la mattum raw material stock kuraiyum
+		if (req.stage() == StageName.MIXING) {
+			inventoryService.consumeForMixing(saved, order, req.inputQuantity());
+		}
+
 		updateOrderStatus(order);
 		return saved;
 	}
@@ -122,12 +130,10 @@ public class StageLogService {
 		int available = order.getQuantity();
 
 		if (stage.ordinal() == 0) {
-
 			for (StageLog log : logRepo.findByOrderId(order.getId())) {
 				available += log.getTotalScrapQuantity();
 			}
 		} else {
-
 			StageName previous = StageName.values()[stage.ordinal() - 1];
 			available = 0;
 			for (StageLog log : logRepo.findByOrderIdAndStage(order.getId(), previous)) {
