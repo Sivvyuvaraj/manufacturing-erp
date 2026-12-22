@@ -10,11 +10,9 @@
 
 A backend ERP application for tyre retreading shop-floor operations. It covers master data, bills of materials, production orders, and machine-tracked, stage-wise production.
 
-This project applies approximately five years of production-line experience to Java development.
+This project applies over four years of production-line experience to Java development.
 
 > 🚧 **Status: Work in Progress.** Actively under development.
->
-> **Inventory note:** Production and stock-related workflows are under development. Stock-in/stock-out transactions, material consumption, and finished-goods inventory are planned.
 
 ## 📑 Table of Contents
 
@@ -70,12 +68,20 @@ This project applies approximately five years of production-line experience to J
 **Quality of the API**
 - Request validation and global exception handling with consistent `400`, `404`, and `409` responses
 
+**Shift and defect tracking**
+- Shift (`A`, `B`, `C`) and operator name on every stage log
+- Defect records for scrap and repair pieces, validated against the stage
+- Recorded defect quantity cannot exceed the scrap or repair quantity of the stage log
+- Shift report with stage, machine, and operator totals, scrap percentage, and top 5 defects
+
+**Inventory and order control**
+- Raw material stock-in with a transaction history
+- Automatic BOM-based material consumption when a Mixing log is recorded
+- Insufficient stock rolls back the whole stage log
+- Production orders can be cancelled (completed orders cannot)
+
 ### 🗓 Planned
 
-- Defect reasons for scrap and repair pieces, such as blow, porosity, and under-cure
-- Shift and operator details on stage logs, plus daily shift reports
-- Inventory transactions for stock-in and stock-out
-- Material consumption tracking against production orders
 - Finished-goods stock tracking
 - Press tray loading rules by tyre size
 - Order filters, delay alerts, and dashboard
@@ -153,6 +159,7 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 | `GET` | `/api/production-orders` |
 | `GET` | `/api/production-orders/{id}` |
 | `GET` | `/api/production-orders/{id}/summary` |
+| `PUT` | `/api/production-orders/{id}/cancel` |
 | `DELETE` | `/api/production-orders/{id}` |
 
 ### Stage Logs
@@ -170,6 +177,8 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
   "orderId": 1,
   "machineId": 2,
   "stage": "MIXING",
+  "shift": "A",
+  "operatorName": "Siva",
   "inputQuantity": 50,
   "goodQuantity": 48,
   "repairQuantity": 0,
@@ -188,6 +197,27 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 ```
 
 
+### Quality, Inventory, and Reports
+
+| Method | Endpoint |
+| --- | --- |
+| `POST` | `/api/defects` |
+| `GET` | `/api/stage-logs/{stageLogId}/defects` |
+| `POST` | `/api/inventory/stock-in` |
+| `GET` | `/api/inventory/transactions?materialId={id}` (optional filter) |
+| `GET` | `/api/reports/shift?date=2026-12-23&shift=A` |
+| `GET` | `/api/health` |
+
+**Example stock-in request**
+
+```json
+{
+  "rawMaterialId": 6,
+  "quantity": 500,
+  "remarks": "Opening stock"
+}
+```
+
 ## 📈 Development Progress
 
 - [x] Project setup with MySQL and profile-based local configuration
@@ -198,9 +228,10 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 - [x] Stage-wise production tracking
 - [x] Machine traceability and automatic order status
 - [x] Order summary
-- [ ] Defect tracking
-- [ ] Shift reports
-- [ ] Inventory management
+- [x] Defect tracking
+- [x] Shift reports
+- [x] Raw material inventory and consumption
+- [ ] Finished-goods inventory
 - [ ] Spring Security and JWT
 - [ ] Spring AI
 - [ ] Angular frontend
