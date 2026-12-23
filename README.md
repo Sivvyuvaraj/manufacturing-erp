@@ -37,6 +37,7 @@ This project applies over four years of production-line experience to Java devel
 | Maven | |
 | Git and GitHub | |
 | Postman | |
+| JUnit and Mockito | |
 
 ## ✨ Features
 
@@ -75,10 +76,14 @@ This project applies over four years of production-line experience to Java devel
 - Shift report with stage, machine, and operator totals, scrap percentage, and top 5 defects
 
 **Inventory and order control**
-- Raw material stock-in with a transaction history
+- Raw material stock-in with a transaction history, returned as compact response DTOs
 - Automatic BOM-based material consumption when a Mixing log is recorded
 - Insufficient stock rolls back the whole stage log
 - Production orders can be cancelled (completed orders cannot)
+
+**Testing**
+- Unit tests for material consumption: insufficient stock is blocked, sufficient stock is deducted
+- Unit tests confirming stock is consumed only at the Mixing stage
 
 ### 🗓 Planned
 
@@ -235,7 +240,9 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 - [ ] Spring Security and JWT
 - [ ] Spring AI
 - [ ] Angular frontend
-- [ ] API documentation and automated tests
+- [x] Unit tests for inventory consumption
+- [ ] Wider test coverage and integration tests
+- [ ] API documentation
 
 ## ⚙️ Local Setup
 
