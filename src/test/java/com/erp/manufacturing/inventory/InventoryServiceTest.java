@@ -1,5 +1,6 @@
 package com.erp.manufacturing.inventory;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -60,4 +61,30 @@ public class InventoryServiceTest {
 		verify(rawRepo, never()).save(any());
 		verify(txRepo, never()).save(any());
 	}
+    @Test
+    void shouldDeductStockWhenSufficient() {
+
+        Product product = new Product();
+        product.setId(1L);
+
+        ProductionOrder order = new ProductionOrder();
+        order.setProduct(product);
+        order.setOrderNumber("PO-TEST-01");
+
+        RawMaterial tread = new RawMaterial();
+        tread.setName("Tread Rubber");
+        tread.setStockQuantity(100.0);
+
+        BomItem item = new BomItem();
+        item.setRawMaterial(tread);
+        item.setQuantityPerTyre(9.0);
+
+        when(bomRepo.findByProductId(1L)).thenReturn(List.of(item));
+
+        service.consumeForMixing(new StageLog(), order, 2);
+
+        assertEquals(82.0, tread.getStockQuantity());
+        verify(rawRepo).save(tread);
+        verify(txRepo).save(any());
+    }
 }
