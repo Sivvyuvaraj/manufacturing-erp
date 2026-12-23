@@ -24,7 +24,7 @@ public class StageLogService {
 	private final StageLogRepository logRepo;
 	private final ProductionOrderRepository orderRepo;
 	private final MachineRepository machineRepo;
-	private final InventoryService inventoryService; // NEW
+	private final InventoryService inventoryService; 
 
 	@Transactional
 	public StageLog create(StageLogRequest req) {
@@ -70,7 +70,7 @@ public class StageLogService {
 
 		StageLog saved = logRepo.save(log);
 
-		// NEW: Mixing-la mattum raw material stock kuraiyum
+		
 		if (req.stage() == StageName.MIXING) {
 			inventoryService.consumeForMixing(saved, order, req.inputQuantity());
 		}

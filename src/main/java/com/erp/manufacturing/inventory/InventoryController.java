@@ -27,7 +27,9 @@ public class InventoryController {
     }
 
     @GetMapping("/transactions")
-    public List<StockTransaction> transactions(@RequestParam(required = false) Long materialId) {
-        return service.getTransactions(materialId);
+    public List<TransactionResponse> transactions(@RequestParam(required = false) Long materialId) {
+        return service.getTransactions(materialId).stream()
+                .map(TransactionResponse::from)
+                .toList();
     }
 }
