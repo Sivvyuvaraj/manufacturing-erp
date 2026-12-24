@@ -6,7 +6,7 @@
 
 ---
 
-## 📖 About
+## About
 
 A backend ERP application for tyre retreading shop-floor operations. It covers master data, bills of materials, production orders, and machine-tracked, stage-wise production.
 
@@ -14,17 +14,17 @@ This project applies over four years of production-line experience to Java devel
 
 > 🚧 **Status: Work in Progress.** Actively under development.
 
-## 📑 Table of Contents
+## Table of Contents
 
-- [Tech Stack](#-tech-stack)
-- [Features](#-features)
-- [Production Flow](#-production-flow)
-- [API Endpoints](#-api-endpoints)
-- [Development Progress](#-development-progress)
-- [Local Setup](#️-local-setup)
-- [Author](#-author)
+- [Tech Stack](#tech-stack)
+- [Features](#features)
+- [Production Flow](#production-flow)
+- [API Endpoints](#api-endpoints)
+- [Development Progress](#development-progress)
+- [Local Setup](#local-setup)
+- [Author](#author)
 
-## 🛠 Tech Stack
+## Tech Stack
 
 | Currently used | Planned |
 | --- | --- |
@@ -39,9 +39,9 @@ This project applies over four years of production-line experience to Java devel
 | Postman | |
 | JUnit and Mockito | |
 
-## ✨ Features
+## Features
 
-### ✅ Done
+### Done
 
 **Master data**
 - Product, Machine, and Raw Material master data with CRUD operations
@@ -85,7 +85,7 @@ This project applies over four years of production-line experience to Java devel
 - Unit tests for material consumption: insufficient stock is blocked, sufficient stock is deducted
 - Unit tests confirming stock is consumed only at the Mixing stage
 
-### 🗓 Planned
+### Planned
 
 - Finished-goods stock tracking
 - Press tray loading rules by tyre size
@@ -95,7 +95,7 @@ This project applies over four years of production-line experience to Java devel
 - Multi-tenant SaaS support
 - Angular frontend
 
-## 🏭 Production Flow
+## Production Flow
 
 **Mixing → Extrusion → Curing Press → Inspection → Sanding → Packing**
 
@@ -119,7 +119,7 @@ Every stage log is recorded against a machine of the matching type.
 - `repairedGood + repairedScrap` must equal the repair quantity
 - An order becomes `COMPLETED` automatically when packed good quantity reaches the order quantity
 
-## 🔌 API Endpoints
+## API Endpoints
 
 ### Master data
 
@@ -223,7 +223,7 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 }
 ```
 
-## 📈 Development Progress
+## Development Progress
 
 - [x] Project setup with MySQL and profile-based local configuration
 - [x] Products, Machines, and Raw Materials
@@ -244,7 +244,7 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 - [ ] Wider test coverage and integration tests
 - [ ] API documentation
 
-## ⚙️ Local Setup
+## Local Setup
 
 ### Prerequisites
 
@@ -285,7 +285,7 @@ Products, Machines, and Raw Materials support `POST`, `GET`, `GET /{id}`, `PUT /
 
 Tables are created automatically on first run. The API runs at `http://localhost:8080`.
 
-## 👨‍💻 Author
+## Author
 
 **Sambasivam Yuvaraj**
 Aspiring Java Developer · Coimbatore
