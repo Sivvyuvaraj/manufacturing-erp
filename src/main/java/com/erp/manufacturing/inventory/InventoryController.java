@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class InventoryController {
 
     private final InventoryService service;
+    private final FinishedGoodsService finishedGoodsService;
 
     @PostMapping("/stock-in")
     public ResponseEntity<StockTransaction> stockIn(@Valid @RequestBody StockRequest req) {
@@ -30,6 +31,12 @@ public class InventoryController {
     public List<TransactionResponse> transactions(@RequestParam(required = false) Long materialId) {
         return service.getTransactions(materialId).stream()
                 .map(TransactionResponse::from)
+                .toList();
+    }
+    @GetMapping("/finished-goods")
+    public List<FinishedGoodsResponse> finishedGoods() {
+        return finishedGoodsService.getAll().stream()
+                .map(FinishedGoodsResponse::from)
                 .toList();
     }
 }
