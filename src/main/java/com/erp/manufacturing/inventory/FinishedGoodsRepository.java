@@ -1,5 +1,11 @@
 package com.erp.manufacturing.inventory;
 
-public interface FinishedGoodsRepository {
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FinishedGoodsRepository extends JpaRepository<FinishedGoods, Long> {
+	
+	 Optional<FinishedGoods> findByProductId(Long productId);
 
 }

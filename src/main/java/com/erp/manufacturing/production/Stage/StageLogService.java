@@ -7,7 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.erp.manufacturing.exception.BadRequestException;
 import com.erp.manufacturing.exception.ResourceNotFoundException;
-import com.erp.manufacturing.inventory.InventoryService; // NEW
+import com.erp.manufacturing.inventory.FinishedGoodsService; 
+import com.erp.manufacturing.inventory.InventoryService;
 import com.erp.manufacturing.masterdata.machine.Machine;
 import com.erp.manufacturing.masterdata.machine.MachineRepository;
 import com.erp.manufacturing.masterdata.machine.MachineStatus;
@@ -24,7 +25,8 @@ public class StageLogService {
 	private final StageLogRepository logRepo;
 	private final ProductionOrderRepository orderRepo;
 	private final MachineRepository machineRepo;
-	private final InventoryService inventoryService; 
+	private final InventoryService inventoryService;
+	private final FinishedGoodsService finishedGoodsService; 
 
 	@Transactional
 	public StageLog create(StageLogRequest req) {
@@ -70,9 +72,13 @@ public class StageLogService {
 
 		StageLog saved = logRepo.save(log);
 
-		
 		if (req.stage() == StageName.MIXING) {
 			inventoryService.consumeForMixing(saved, order, req.inputQuantity());
+		}
+
+
+		if (req.stage() == StageName.PACKING) {
+			finishedGoodsService.addStock(order.getProduct(), req.goodQuantity());
 		}
 
 		updateOrderStatus(order);
@@ -108,6 +114,12 @@ public class StageLogService {
 		log.setRepairedScrapQuantity(request.repairedScrap());
 
 		StageLog saved = logRepo.save(log);
+
+		
+		if (log.getStage() == StageName.PACKING) {
+			finishedGoodsService.addStock(log.getOrder().getProduct(), request.repairedGood());
+		}
+
 		updateOrderStatus(log.getOrder());
 		return saved;
 	}
